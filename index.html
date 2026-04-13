@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFlow | Aesthetic Schedule</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fdfbfb;
+            --primary: #a29bfe; /* Soft Purple */
+            --backlog: #ff7675; /* Soft Red */
+            --text: #2d3436;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 450px; margin: 0 auto; }
+
+        /* Requirement 5: Shuffling Quote Section */
+        .quote-container {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 20px;
+            color: #636e72;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 25px 0 15px 5px;
+            color: #b2bec3;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: transform 0.2s ease;
+        }
+
+        /* Requirement 1: Aesthetic Checkbox */
+        .check-btn {
+            width: 26px;
+            height: 26px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            margin-right: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .checked-bg { background: var(--primary); }
+        .checked-bg::after { content: '✓'; color: white; font-size: 14px; }
+
+        .info { flex-grow: 1; }
+        .info strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+        .info span { font-size: 0.75rem; color: #b2bec3; }
+
+        .strikethrough { text-decoration: line-through; opacity: 0.4; }
+
+        /* Requirement 2: Backlog Styling */
+        .backlog-tag { border-left: 6px solid var(--backlog); }
+
+        /* Requirement 4: No Ads Badge */
+        .footer { text-align: center; font-size: 0.7rem; margin-top: 50px; opacity: 0.3; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="quote-container" id="randomQuote">
+        </div>
+
+    <h2>Today's Lectures</h2>
+    <div id="scheduleList"></div>
+
+    <h2>Pending Backlogs</h2>
+    <div id="backlogList"></div>
+
+    <div class="footer">AD-FREE PREMIUM INTERFACE</div>
+</div>
+
+<script>
+    // --- ADD YOUR 300 QUOTES HERE ---
+    const allQuotes = [
+        "Focus on the step, not the mountain.",
+        "Your future is created by what you do today.",
+        "Small progress is still progress.",
+        "Consistency beats intensity.",
+        "Work hard in silence, let success be your noise."
+    ];
+
+    // --- UPDATE YOUR SCHEDULE HERE (Once a Month) ---
+    const scheduleData = [
+        { id: 1, name: "Chemistry - Organic", time: "09:00 AM", isBacklog: false },
+        { id: 2, name: "Physics - Optics", time: "11:30 AM", isBacklog: false },
+        { id: 3, name: "Math Integration", time: "From Last Week", isBacklog: true },
+    ];
+
+    function initApp() {
+        const quoteDiv = document.getElementById('randomQuote');
+        const schedDiv = document.getElementById('scheduleList');
+        const backDiv = document.getElementById('backlogList');
+
+        // Shuffle & Show Quote
+        const randIndex = Math.floor(Math.random() * allQuotes.length);
+        quoteDiv.innerHTML = `<em>"${allQuotes[randIndex]}"</em>`;
+
+        schedDiv.innerHTML = '';
+        backDiv.innerHTML = '';
+
+        scheduleData.forEach(item => {
+            const isDone = localStorage.getItem('lecture-' + item.id) === 'true';
+            
+            const card = document.createElement('div');
+            card.className = `card ${item.isBacklog && !isDone ? 'backlog-tag' : ''}`;
+            
+            card.innerHTML = `
+                <div class="check-btn ${isDone ? 'checked-bg' : ''}" onclick="toggleTask(${item.id})"></div>
+                <div class="info ${isDone ? 'strikethrough' : ''}">
+                    <strong>${item.name}</strong>
+                    <span>${item.time}</span>
+                </div>
+            `;
+
+            if (item.isBacklog && !isDone) {
+                backDiv.appendChild(card);
+            } else {
+                schedDiv.appendChild(card);
+            }
+        });
+    }
+
+    function toggleTask(id) {
+        const key = 'lecture-' + id;
+        const status = localStorage.getItem(key) === 'true';
+        localStorage.setItem(key, !status);
+        initApp(); // Refresh view
+    }
+
+    // Launch!
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
